@@ -15,10 +15,17 @@ class Leilao
         $this->lances = [];
     }
 
+    public function avaliar()
+    {
+        if(count($this->lances) == 0) {
+            throw new \DomainException('Leilão vazio não pode ser avaliado');
+        }
+    }
+
     public function recebeLance(Lance $lance)
     {
         if(!empty($this->lances) && $lance->getUsuario() == $this->lances[array_key_last($this->lances)]->getUsuario()) {
-            return;
+            throw new \DomainException('Usuário não pode propor 2 lances consecutivos');
         }
 
 
@@ -36,7 +43,7 @@ class Leilao
         );
 
         if($totalLancesUsuario >= 5) {
-            return;
+            throw new \DomainException('Usuário não pode propor mais de 5 lances por leilão');
         }
 
         $this->lances[] = $lance;
